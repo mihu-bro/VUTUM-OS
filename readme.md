@@ -6,25 +6,6 @@
 
 <br />
 
-<p>
-  <img src="https://shields.io" alt="Arch Linux Base" />
-  <img src="https://shields.io" alt="linux-cachyos Kernel" />
-  <img src="https://shields.io" alt="Hyprland" />
-  <img src="https://shields.io" alt="end-4 Dots" />
-</p>
-
-<p>
-  <img src="https://shields.io" alt="zram-generator" />
-  <img src="https://shields.io" alt="x86_64" />
-  <img src="https://shields.io" alt="Rolling Release" />
-  <img src="https://shields.io" alt="License" />
-</p>
-
-<br />
-
-**[✨ Overview](#-overview)** • **[🧩 System Stack](#-system-stack)** • **[🚀 Highlights](#-key-highlights)** • **[🛠️ Get Started](#️-getting-started)** • **[🤝 Credits](#-credits--upstream-projects)**
-
-</div>
 
 ---
 
