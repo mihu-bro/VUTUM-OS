@@ -1,30 +1,30 @@
-&lt;div align=&quot;center&quot;&gt;
+<div align="center">
 
 # 🌌 V U T U M — O S
 
 ### *Fast by default. Minimal by design. Built for pure `x86_64` performance.*
 
-&lt;br /&gt;
+<br />
 
-&lt;p&gt;
-  &lt;img src=&quot;https://img.shields.io/badge/Base-Arch%20Linux-1793D1?style=for-the-badge&amp;logo=arch-linux&amp;logoColor=white&quot; alt=&quot;Arch Linux Base&quot; /&gt;
-  &lt;img src=&quot;https://img.shields.io/badge/Kernel-linux--cachyos-00D2B8?style=for-the-badge&amp;logo=linux&amp;logoColor=white&quot; alt=&quot;linux-cachyos Kernel&quot; /&gt;
-  &lt;img src=&quot;https://img.shields.io/badge/WM-Hyprland-58E1FF?style=for-the-badge&amp;logo=wayland&amp;logoColor=black&quot; alt=&quot;Hyprland&quot; /&gt;
-  &lt;img src=&quot;https://img.shields.io/badge/Dots-end--4-A855F7?style=for-the-badge&amp;logo=sparkles&amp;logoColor=white&quot; alt=&quot;end-4 Dots&quot; /&gt;
-&lt;/p&gt;
+<p>
+  <img src="https://shields.io" alt="Arch Linux Base" />
+  <img src="https://shields.io" alt="linux-cachyos Kernel" />
+  <img src="https://shields.io" alt="Hyprland" />
+  <img src="https://shields.io" alt="end-4 Dots" />
+</p>
 
-&lt;p&gt;
-  &lt;img src=&quot;https://img.shields.io/badge/Memory-zram--generator-F59E0B?style=flat-square&amp;logo=speedtest&amp;logoColor=white&quot; alt=&quot;zram-generator&quot; /&gt;
-  &lt;img src=&quot;https://img.shields.io/badge/Arch-x86__64-EF4444?style=flat-square&amp;logo=amd&amp;logoColor=white&quot; alt=&quot;x86_64&quot; /&gt;
-  &lt;img src=&quot;https://www.google.com/search?q=https://img.shields.io/badge/Release-Rolling-3B82F6%3Fstyle%3Dflat-square&quot; alt=&quot;Rolling Release&quot; /&gt;
-  &lt;img src=&quot;https://www.google.com/search?q=https://img.shields.io/badge/License-GPLv3-10B981%3Fstyle%3Dflat-square&quot; alt=&quot;License&quot; /&gt;
-&lt;/p&gt;
+<p>
+  <img src="https://shields.io" alt="zram-generator" />
+  <img src="https://shields.io" alt="x86_64" />
+  <img src="https://shields.io" alt="Rolling Release" />
+  <img src="https://shields.io" alt="License" />
+</p>
 
-&lt;br /&gt;
+<br />
 
 **[✨ Overview](#-overview)** • **[🧩 System Stack](#-system-stack)** • **[🚀 Highlights](#-key-highlights)** • **[🛠️ Get Started](#️-getting-started)** • **[🤝 Credits](#-credits--upstream-projects)**
 
-&lt;/div&gt;
+</div>
 
 ---
 
@@ -61,7 +61,7 @@
 
 ## 📸 Preview
 
-&lt;div align=&quot;center&quot;&gt;
+<div align="center">
 
 > *Upload a screenshot to `assets/desktop.png` in your repo and replace the placeholder below:*
 
@@ -69,14 +69,14 @@
 [ 🌌 VUTUM-OS — Hyprland + end-4 Desktop Preview ]
 ```
 
-&lt;/div&gt;
+</div>
 
 ---
 
 ## 🛠️ Getting Started
 
 1. **Download the ISO**
-   Grab the latest `VUTUM-OS` `x86_64` image from the [Releases](https://www.google.com/search?q=https://github.com/your-username/vutum-os/releases) page.
+   Grab the latest `VUTUM-OS` `x86_64` image from the [Releases](https://github.com) page.
 
 2. **Flash to a USB Drive**
    ```bash
@@ -90,8 +90,8 @@
 
 4. **Clone the Repository**
    ```bash
-   git clone https://github.com/your-username/vutum-os.git
-   cd vutum-os
+   git clone https://github.com
+   cd VUTUM-OS
    ```
 
 ---
@@ -108,8 +108,8 @@ VUTUM-OS is made possible by these awesome open-source projects:
 
 ---
 
-&lt;div align=&quot;center&quot;&gt;
+<div align="center">
 
-&lt;sub&gt;Crafted with ❤️ for the Linux community • &lt;strong&gt;VUTUM-OS&lt;/strong&gt;&lt;/sub&gt;
+<sub>Crafted with ❤️ for the Linux community • <strong>VUTUM-OS</strong></sub>
 
-&lt;/div&gt;
+</div>
