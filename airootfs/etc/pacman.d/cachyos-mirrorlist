@@ -1,0 +1,4 @@
+# CachyOS Mirrorlist
+Server = https://mirror.cachyos.org/repo/$arch/$repo
+Server = https://cdn-mirror.cachyos.org/repo/$arch/$repo
+Server = https://mirror.osbeck.com/cachyos/repo/$arch/$repo

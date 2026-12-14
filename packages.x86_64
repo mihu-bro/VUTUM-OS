@@ -1,0 +1,66 @@
+base
+linux-cachyos
+linux-cachyos-headers
+linux-firmware
+amd-ucode
+intel-ucode
+
+# CachyOS repo support
+cachyos-keyring
+cachyos-mirrorlist
+
+mkinitcpio
+mkinitcpio-archiso
+zstd
+
+grub
+efibootmgr
+syslinux
+
+btrfs-progs
+e2fsprogs
+dosfstools
+exfatprogs
+ntfsprogs
+gptfdisk
+parted
+lvm2
+cryptsetup
+
+# Network
+networkmanager
+iwd
+openssh
+
+# Performance & stability
+zram-generator
+irqbalance
+earlyoom
+
+# Tools
+sudo
+reflector
+btop
+git
+curl
+wget
+nano
+vim
+less
+man-db
+man-pages
+
+# Hardware info
+usbutils
+nvme-cli
+smartmontools
+dmidecode
+
+# Shell
+zsh
+
+# ISO / install helpers
+squashfs-tools
+mtools
+arch-install-scripts
+archinstall
