@@ -1,0 +1,59 @@
+#!/bin/bash
+# VUTUM OS — Run once after first real install (chroot or first boot)
+set -e
+
+echo "==> VUTUM post-install performance"
+
+# sysctl
+mkdir -p /etc/sysctl.d
+if [ ! -f /etc/sysctl.d/99-vutum-performance.conf ]; then
+  cat > /etc/sysctl.d/99-vutum-performance.conf << 'SYS'
+vm.swappiness = 10
+vm.vfs_cache_pressure = 50
+vm.dirty_ratio = 10
+vm.dirty_background_ratio = 5
+vm.page-cluster = 0
+fs.file-max = 2097152
+fs.inotify.max_user_watches = 524288
+kernel.sched_autogroup_enabled = 0
+kernel.nmi_watchdog = 0
+net.core.default_qdisc = fq
+net.ipv4.tcp_congestion_control = bbr
+net.ipv4.tcp_fastopen = 3
+net.ipv4.tcp_tw_reuse = 1
+net.ipv4.tcp_fin_timeout = 15
+net.ipv4.tcp_slow_start_after_idle = 0
+net.core.rmem_max = 16777216
+net.core.wmem_max = 16777216
+net.ipv4.tcp_rmem = 4096 87380 16777216
+net.ipv4.tcp_wmem = 4096 65536 16777216
+net.core.netdev_max_backlog = 16384
+net.core.somaxconn = 8192
+SYS
+  sysctl --system >/dev/null 2>&1 || true
+  echo "    sysctl installed"
+fi
+
+# I/O udev
+mkdir -p /etc/udev/rules.d
+if [ ! -f /etc/udev/rules.d/60-vutum-iosched.rules ]; then
+  cat > /etc/udev/rules.d/60-vutum-iosched.rules << 'UDEV'
+ACTION=="add|change", KERNEL=="nvme[0-9]*", ATTR{queue/scheduler}="none"
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+UDEV
+  echo "    I/O udev rules installed"
+fi
+
+# Enable useful services on installed system
+for s in NetworkManager iwd earlyoom irqbalance power-profiles-daemon snapper-timeline.timer snapper-cleanup.timer; do
+  systemctl enable "$s" 2>/dev/null || true
+done
+
+# Default power profile
+if command -v powerprofilesctl >/dev/null 2>&1; then
+  powerprofilesctl set performance 2>/dev/null || true
+fi
+
+echo "==> Post-install performance done"
+echo "    Reboot recommended."

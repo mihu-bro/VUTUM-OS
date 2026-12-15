@@ -1,0 +1,32 @@
+#!/bin/bash
+# Simple snapshot helper (installed Btrfs system)
+# Usage:
+#   vutum-snapshot create "message"
+#   vutum-snapshot list
+#   vutum-snapshot delete NUMBER
+
+cmd=${1:-list}
+
+if ! command -v snapper >/dev/null 2>&1; then
+  echo "snapper not installed"
+  exit 1
+fi
+
+case "$cmd" in
+  create)
+    msg=${2:-manual}
+    snapper -c root create -d "$msg"
+    echo "Snapshot created: $msg"
+    ;;
+  list)
+    snapper -c root list
+    ;;
+  delete)
+    num=${2:?snapshot number required}
+    snapper -c root delete "$num"
+    echo "Deleted snapshot $num"
+    ;;
+  *)
+    echo "Usage: vutum-snapshot [create|list|delete] ..."
+    ;;
+esac

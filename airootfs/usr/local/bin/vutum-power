@@ -1,0 +1,22 @@
+#!/bin/bash
+# VUTUM OS power helper
+# Usage: vutum-power [performance|balanced|power-saver|status]
+
+cmd=${1:-status}
+
+if ! command -v powerprofilesctl >/dev/null 2>&1; then
+  echo "power-profiles-daemon not available"
+  exit 1
+fi
+
+case "$cmd" in
+  performance|balanced|power-saver)
+    powerprofilesctl set "$cmd"
+    echo "Power profile -> $cmd"
+    ;;
+  status|*)
+    echo "Current: $(powerprofilesctl get 2>/dev/null)"
+    echo ""
+    powerprofilesctl list 2>/dev/null || true
+    ;;
+esac

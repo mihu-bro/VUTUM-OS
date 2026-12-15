@@ -1,0 +1,40 @@
+#!/bin/bash
+echo "========== VUTUM OS Status =========="
+echo "Kernel : $(uname -r)"
+echo "Host   : $(hostname)"
+echo "Uptime : $(uptime -p 2>/dev/null || uptime)"
+echo ""
+echo "--- Performance cmdline flags ---"
+tr ' ' '\n' < /proc/cmdline | grep -E "mitigations|nowatchdog|preempt|hugepage" || echo "(none found)"
+echo ""
+echo "--- Memory / ZRAM ---"
+free -h
+echo ""
+zramctl 2>/dev/null || echo "zramctl not available"
+echo ""
+echo "--- sysctl ---"
+sysctl vm.swappiness net.ipv4.tcp_congestion_control 2>/dev/null || true
+echo ""
+echo "--- CPU Governor ---"
+if [ -f /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ]; then
+  echo "Governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor)"
+else
+  echo "Governor: not available (common in VM)"
+fi
+echo ""
+echo "--- I/O schedulers ---"
+for d in /sys/block/nvme*n1 /sys/block/sd[a-z]; do
+  [ -d "$d" ] || continue
+  name=$(basename "$d")
+  sched=$(cat "$d/queue/scheduler" 2>/dev/null | tr -d '[]' | awk '{print $1}')
+  echo "$name : $sched"
+done 2>/dev/null || echo "n/a"
+echo ""
+echo "--- Boot time ---"
+systemd-analyze 2>/dev/null || echo "n/a"
+echo ""
+echo "--- Key services ---"
+for s in NetworkManager iwd earlyoom irqbalance; do
+  printf "%-18s : %s\n" "$s" "$(systemctl is-active $s 2>/dev/null || echo unknown)"
+done
+echo "====================================="

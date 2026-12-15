@@ -1,0 +1,141 @@
+#!/bin/bash
+# VUTUM OS — One-shot test script
+# Run: vutum-test
+# Send full output to developer
+
+echo "############################################################"
+echo " VUTUM OS FULL TEST REPORT"
+echo " Date: $(date)"
+echo "############################################################"
+echo ""
+
+pass=0
+fail=0
+warn=0
+
+check() {
+  local name="$1"
+  local result="$2"
+  local detail="$3"
+  if [ "$result" = "PASS" ]; then
+    echo "[PASS] $name"
+    [ -n "$detail" ] && echo "       $detail"
+    pass=$((pass+1))
+  elif [ "$result" = "WARN" ]; then
+    echo "[WARN] $name"
+    [ -n "$detail" ] && echo "       $detail"
+    warn=$((warn+1))
+  else
+    echo "[FAIL] $name"
+    [ -n "$detail" ] && echo "       $detail"
+    fail=$((fail+1))
+  fi
+}
+
+echo "=== 1. BASIC IDENTITY ==="
+HOST=$(hostname 2>/dev/null)
+KERNEL=$(uname -r 2>/dev/null)
+check "Hostname is vutum" "$([ "$HOST" = "vutum" ] && echo PASS || echo FAIL)" "hostname=$HOST"
+check "Kernel is cachyos" "$(echo "$KERNEL" | grep -q cachyos && echo PASS || echo FAIL)" "kernel=$KERNEL"
+echo ""
+
+echo "=== 2. KERNEL CMDLINE ==="
+CMD=$(cat /proc/cmdline 2>/dev/null)
+check "mitigations=off" "$(echo "$CMD" | grep -q 'mitigations=off' && echo PASS || echo FAIL)"
+check "nowatchdog" "$(echo "$CMD" | grep -q 'nowatchdog' && echo PASS || echo FAIL)"
+check "preempt=full" "$(echo "$CMD" | grep -q 'preempt=full' && echo PASS || echo FAIL)"
+check "transparent_hugepage=always" "$(echo "$CMD" | grep -q 'transparent_hugepage=always' && echo PASS || echo FAIL)"
+echo "Full cmdline:"
+echo "$CMD"
+echo ""
+
+echo "=== 3. SYSCTL ==="
+SW=$(sysctl -n vm.swappiness 2>/dev/null)
+CC=$(sysctl -n net.ipv4.tcp_congestion_control 2>/dev/null)
+check "vm.swappiness == 10" "$([ "$SW" = "10" ] && echo PASS || echo FAIL)" "value=$SW"
+check "tcp_congestion_control == bbr" "$([ "$CC" = "bbr" ] && echo PASS || echo FAIL)" "value=$CC"
+echo ""
+
+echo "=== 4. ZRAM ==="
+if command -v zramctl >/dev/null 2>&1; then
+  ZOUT=$(zramctl 2>/dev/null)
+  echo "$ZOUT"
+  if echo "$ZOUT" | grep -q zram; then
+    check "ZRAM device present" "PASS"
+  else
+    check "ZRAM device present" "FAIL" "no zram device"
+  fi
+else
+  check "zramctl available" "FAIL"
+fi
+echo ""
+
+echo "=== 5. SERVICES ==="
+for s in NetworkManager iwd earlyoom irqbalance sshd systemd-resolved; do
+  st=$(systemctl is-active "$s" 2>/dev/null || echo missing)
+  if [ "$st" = "active" ]; then
+    check "service $s" "PASS" "active"
+  elif [ "$st" = "inactive" ] || [ "$st" = "failed" ]; then
+    check "service $s" "WARN" "status=$st"
+  else
+    check "service $s" "FAIL" "status=$st"
+  fi
+done
+echo ""
+
+echo "=== 6. TOOLS ==="
+for t in vutum-status vutum-perf vutum-test; do
+  if command -v "$t" >/dev/null 2>&1; then
+    check "tool $t" "PASS"
+  else
+    check "tool $t" "FAIL" "not in PATH"
+  fi
+done
+echo ""
+
+echo "=== 7. I/O SCHEDULER ==="
+found_io=0
+for d in /sys/block/nvme*n1 /sys/block/sd[a-z]; do
+  [ -d "$d" ] || continue
+  found_io=1
+  name=$(basename "$d")
+  sched=$(cat "$d/queue/scheduler" 2>/dev/null)
+  echo "$name : $sched"
+done
+if [ "$found_io" = "0" ]; then
+  check "block devices visible" "WARN" "no nvme/sd found (possible in some VMs)"
+else
+  check "block devices visible" "PASS"
+fi
+echo ""
+
+echo "=== 8. CPU GOVERNOR ==="
+if [ -f /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ]; then
+  GOV=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor)
+  check "cpufreq governor readable" "PASS" "governor=$GOV"
+else
+  check "cpufreq governor readable" "WARN" "not available (common in VM)"
+fi
+echo ""
+
+echo "=== 9. BOOT TIME ==="
+if command -v systemd-analyze >/dev/null 2>&1; then
+  systemd-analyze 2>/dev/null || true
+  check "systemd-analyze runs" "PASS"
+else
+  check "systemd-analyze runs" "WARN" "not available"
+fi
+echo ""
+
+echo "=== 10. MEMORY SNAPSHOT ==="
+free -h 2>/dev/null || true
+echo ""
+
+echo "############################################################"
+echo " SUMMARY"
+echo "  PASS: $pass"
+echo "  WARN: $warn"
+echo "  FAIL: $fail"
+echo "############################################################"
+echo ""
+echo "Copy everything above and send it."

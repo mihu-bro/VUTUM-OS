@@ -1,0 +1,21 @@
+#!/bin/bash
+# VUTUM OS log helper
+# Usage:
+#   vutum-logs              recent system errors
+#   vutum-logs boot         boot log
+#   vutum-logs service NAME last hour of service
+
+mode=${1:-errors}
+
+case "$mode" in
+  boot)
+    journalctl -b -p warning..alert --no-pager
+    ;;
+  service)
+    name=${2:?service name required}
+    journalctl -u "$name" --since "1 hour ago" --no-pager
+    ;;
+  errors|*)
+    journalctl -p err..alert --since "2 hours ago" --no-pager
+    ;;
+esac

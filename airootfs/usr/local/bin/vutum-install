@@ -1,0 +1,171 @@
+#!/bin/bash
+# VUTUM OS — Guided installer with Dual-Boot support
+# Btrfs root + snapshots
+# Safe-ish guided flow: dual-boot OR full-disk
+
+set -euo pipefail
+
+MIN_ROOT_GB=25
+REC_ROOT_GB=40
+EFI_SIZE_MB=512
+
+echo "============================================================"
+echo " VUTUM OS Installer (guided + dual-boot)"
+echo "============================================================"
+echo ""
+echo "Disk space guide:"
+echo "  - Minimum root (Btrfs): ${MIN_ROOT_GB}G"
+echo "  - Recommended root:     ${REC_ROOT_GB}G+"
+echo "  - EFI partition:        ${EFI_SIZE_MB}M (or use existing EFI)"
+echo ""
+echo "Modes:"
+echo "  1) Dual-boot  — use free space / existing partitions (keeps other OS)"
+echo "  2) Full disk  — ERASE entire disk and install only VUTUM"
+echo ""
+read -r -p "Choose mode [1/2]: " MODE
+
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,LABEL
+echo ""
+
+case "$MODE" in
+  1)
+    echo "== Dual-boot mode =="
+    echo "You must already have free space, OR existing partitions ready."
+    echo ""
+    echo "Typical dual-boot needs:"
+    echo "  - Existing EFI System Partition (usually already there with Windows)"
+    echo "  - Free space >= ${MIN_ROOT_GB}G for VUTUM root (Btrfs)"
+    echo ""
+    read -r -p "EFI partition (example /dev/nvme0n1p1): " EFI_PART
+    read -r -p "ROOT partition for VUTUM (example /dev/nvme0n1p5): " ROOT_PART
+    [ -b "$EFI_PART" ] || { echo "Bad EFI partition"; exit 1; }
+    [ -b "$ROOT_PART" ] || { echo "Bad ROOT partition"; exit 1; }
+
+    # Size check for root (best effort)
+    ROOT_BYTES=$(lsblk -b -n -o SIZE "$ROOT_PART" 2>/dev/null || echo 0)
+    ROOT_GB=$((ROOT_BYTES / 1024 / 1024 / 1024))
+    echo "Selected root size: ~${ROOT_GB}G"
+    if [ "$ROOT_GB" -lt "$MIN_ROOT_GB" ]; then
+      echo "ERROR: Root partition is smaller than ${MIN_ROOT_GB}G"
+      exit 1
+    fi
+    if [ "$ROOT_GB" -lt "$REC_ROOT_GB" ]; then
+      echo "WARNING: Below recommended ${REC_ROOT_GB}G. Continue only if you accept."
+      read -r -p "Type CONTINUE: " c
+      [ "$c" = "CONTINUE" ] || exit 1
+    fi
+
+    echo ""
+    echo "This will FORMAT only $ROOT_PART as Btrfs."
+    echo "EFI $EFI_PART will be mounted (not reformatted)."
+    read -r -p "Type YES to proceed: " confirm
+    [ "$confirm" = "YES" ] || exit 1
+
+    mkfs.btrfs -f -L VUTUM "$ROOT_PART"
+    P1="$EFI_PART"
+    P2="$ROOT_PART"
+    REFORMAT_EFI=0
+    ;;
+  2)
+    echo "== Full-disk mode (DANGEROUS) =="
+    read -r -p "Target disk (example /dev/sda or /dev/nvme0n1): " DISK
+    [ -b "$DISK" ] || { echo "Not a block device"; exit 1; }
+    echo "ALL DATA on $DISK will be DESTROYED."
+    read -r -p "Type DESTROY to proceed: " confirm2
+    [ "$confirm2" = "DESTROY" ] || exit 1
+
+    wipefs -a "$DISK" || true
+    sgdisk -Z "$DISK"
+    sgdisk -n1:0:+${EFI_SIZE_MB}M -t1:ef00 -c1:EFI "$DISK"
+    sgdisk -n2:0:0 -t2:8300 -c2:ROOT "$DISK"
+
+    if [[ "$DISK" == *nvme* ]] || [[ "$DISK" == *mmcblk* ]]; then
+      P1="${DISK}p1"
+      P2="${DISK}p2"
+    else
+      P1="${DISK}1"
+      P2="${DISK}2"
+    fi
+    sleep 2
+    mkfs.fat -F32 -n EFI "$P1"
+    mkfs.btrfs -f -L VUTUM "$P2"
+    REFORMAT_EFI=1
+    ;;
+  *)
+    echo "Invalid mode"
+    exit 1
+    ;;
+esac
+
+# Subvolumes
+mount "$P2" /mnt
+btrfs subvolume create /mnt/@
+btrfs subvolume create /mnt/@home
+btrfs subvolume create /mnt/@log
+btrfs subvolume create /mnt/@pkg
+btrfs subvolume create /mnt/@snapshots
+umount /mnt
+
+mount -o compress=zstd:3,subvol=@ "$P2" /mnt
+mkdir -p /mnt/{boot,home,var/log,var/cache/pacman/pkg,.snapshots}
+mount -o compress=zstd:3,subvol=@home "$P2" /mnt/home
+mount -o compress=zstd:3,subvol=@log "$P2" /mnt/var/log
+mount -o compress=zstd:3,subvol=@pkg "$P2" /mnt/var/cache/pacman/pkg
+mount -o compress=zstd:3,subvol=@snapshots "$P2" /mnt/.snapshots
+mkdir -p /mnt/boot
+mount "$P1" /mnt/boot
+
+echo "==> pacstrap (takes time)..."
+pacstrap -K /mnt base linux-cachyos linux-cachyos-headers linux-firmware \
+  amd-ucode intel-ucode btrfs-progs grub efibootmgr os-prober networkmanager iwd \
+  sudo zram-generator snapper power-profiles-daemon earlyoom irqbalance \
+  vim zsh git curl wget btop
+
+genfstab -U /mnt >> /mnt/etc/fstab
+
+echo "==> Configuring system..."
+arch-chroot /mnt /bin/bash -c '
+set -e
+ln -sf /usr/share/zoneinfo/UTC /etc/localtime
+hwclock --systohc
+echo "vutum" > /etc/hostname
+echo "en_US.UTF-8 UTF-8" > /etc/locale.gen
+locale-gen
+echo "LANG=en_US.UTF-8" > /etc/locale.conf
+
+echo "Set root password:"
+passwd
+
+# Dual-boot friendly grub
+mkdir -p /etc/default
+if ! grep -q "^GRUB_DISABLE_OS_PROBER=false" /etc/default/grub 2>/dev/null; then
+  echo "GRUB_DISABLE_OS_PROBER=false" >> /etc/default/grub
+fi
+
+grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=VUTUM --recheck
+grub-mkconfig -o /boot/grub/grub.cfg
+
+systemctl enable NetworkManager iwd earlyoom irqbalance power-profiles-daemon
+snapper -c root create-config / || true
+systemctl enable snapper-timeline.timer snapper-cleanup.timer || true
+
+if [ -x /usr/local/bin/vutum-post-install ]; then
+  /usr/local/bin/vutum-post-install || true
+fi
+'
+
+for t in vutum-status vutum-perf vutum-test vutum-power vutum-logs vutum-post-install vutum-snapshot vutum-install; do
+  if [ -x "/usr/local/bin/$t" ]; then
+    cp -a "/usr/local/bin/$t" "/mnt/usr/local/bin/$t"
+  fi
+done
+
+echo ""
+echo "============================================================"
+echo " Install finished."
+echo " Mode: $MODE"
+echo " Root: $P2 (Btrfs)"
+echo " EFI : $P1"
+echo " Reboot, then pick VUTUM in the boot menu."
+echo " Dual-boot: other OS should appear if os-prober detected it."
+echo "============================================================"

@@ -1,13 +1,16 @@
 base
 linux-cachyos
 linux-cachyos-headers
+cachyos-settings
 linux-firmware
 amd-ucode
 intel-ucode
 
-# CachyOS repo support
+# CachyOS & Chaotic-AUR repo support
 cachyos-keyring
 cachyos-mirrorlist
+chaotic-keyring
+chaotic-mirrorlist
 
 mkinitcpio
 mkinitcpio-archiso
@@ -30,25 +33,41 @@ cryptsetup
 # Network
 networkmanager
 iwd
-openssh
 
 # Performance & stability
 zram-generator
 irqbalance
 earlyoom
+ananicy-cpp
+cachyos-ananicy-rules
 
-# Tools
+# Audio & Bluetooth
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+bluez
+bluez-utils
+
+# Fonts & Localization
+noto-fonts
+noto-fonts-emoji
+ttf-jetbrains-mono-nerd
+
+# Tools & AUR helper
 sudo
 reflector
 btop
 git
 curl
-wget
 nano
-vim
 less
-man-db
-man-pages
+paru
+fastfetch
+ufw
+unzip
+p7zip
 
 # Hardware info
 usbutils
@@ -64,3 +83,30 @@ squashfs-tools
 mtools
 arch-install-scripts
 archinstall
+
+# Power & snapshots
+power-profiles-daemon
+snapper
+os-prober
+
+# GUI — Hyprland (minimal usable)
+hyprland
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+waybar
+wofi
+kitty
+thunar
+thunar-volman
+tumbler
+hyprpaper
+hyprlock
+wl-clipboard
+grim
+slurp
+swaync
+polkit-gnome
+gnome-keyring
+xorg-xwayland
+qt5-wayland
+qt6-wayland
