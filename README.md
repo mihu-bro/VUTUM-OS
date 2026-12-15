@@ -153,28 +153,6 @@ Official ISO releases and installation instructions will be published here when 
 | 🔌 Boot Mode | UEFI / BIOS |
 | 🌐 Internet | Recommended |
 
----
-
-## 🗺️ Roadmap
-
-**The journey has just begun.**
-
-- [x] 🐧 Establish Arch Linux foundation
-- [x] ⚡ Configure CachyOS kernel boot entries
-- [x] 🧠 Add ZRAM configuration
-- [x] 🌐 Configure initial networking services
-- [x] 🔧 Prepare bootloader configurations
-- [ ] 🔐 Complete BIOS Syslinux boot configuration
-- [ ] 🧪 Validate UEFI and BIOS boot workflows
-- [ ] 📀 Build the first ISO
-- [ ] 🖥️ Test ISO booting in QEMU
-- [ ] 🎨 Develop the VUTUM desktop experience
-- [ ] 🪟 Integrate Hyprland and desktop configuration
-- [ ] ⚙️ Create a custom installation workflow
-- [ ] 🌌 Establish complete VUTUM branding
-- [ ] 🚀 Publish the first public ISO release
-
----
 
 ## 🤝 Contributing
 
